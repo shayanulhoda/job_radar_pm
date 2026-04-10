@@ -2,8 +2,8 @@ import requests
 import os
 
 # 🔐 Get from environment variables (Render)
-TOKEN = os.getenv("8292403255:AAGsfXdvF8kJIW_gOGKVfZD3wYbjn_4_BsM")
-CHAT_ID = os.getenv("1113822796")
+TOKEN = os.getenv("TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
 
 def send_telegram(msg):
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
