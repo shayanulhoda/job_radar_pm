@@ -41,16 +41,20 @@ def score_job(title):
         score += 4
     if "project manager" in title:
         score += 3
+    if "program manager" in title:
+        score += 3
+    if "product owner" in title:
+        score += 3
     if "senior" in title:
         score -= 5
 
     return score
 
 
-# 🌍 Location filter
+# 🌍 Location filter (expanded)
 def is_relevant_location(location):
     if not location:
-        return False
+        return True  # allow if missing
 
     location = location.lower()
 
@@ -58,7 +62,8 @@ def is_relevant_location(location):
         "india" in location or
         "remote" in location or
         "anywhere" in location or
-        "asia" in location
+        "asia" in location or
+        "global" in location
     )
 
 
@@ -80,7 +85,8 @@ def fetch_remoteok():
         location = job.get("location", "")
 
         if not any(k in title.lower() for k in [
-            "product manager", "apm", "project manager"
+            "product manager", "apm", "associate product",
+            "project manager", "program manager", "product owner"
         ]):
             continue
 
@@ -100,7 +106,7 @@ def fetch_remoteok():
 # 🔹 Source 2: Indeed RSS
 def fetch_indeed():
     url = "https://rss.indeed.com/rss?q=product+manager&l=India"
-    
+
     try:
         response = requests.get(url)
         root = ET.fromstring(response.content)
@@ -114,7 +120,8 @@ def fetch_indeed():
         link = item.find("link").text
 
         if not any(k in title.lower() for k in [
-            "product manager", "apm", "project manager"
+            "product manager", "apm", "associate product",
+            "project manager", "program manager", "product owner"
         ]):
             continue
 
@@ -146,18 +153,17 @@ def get_final_jobs():
 
         unique_jobs.append(job)
 
-    # sort by score
     unique_jobs.sort(key=lambda x: x["score"], reverse=True)
 
-    return unique_jobs[:5]
+    return unique_jobs[:10]   # 🔥 increased to 10 jobs
 
 
-# 📲 Format
+# 📲 Format message
 def format_message(jobs):
     if not jobs:
         return "❌ No relevant PM jobs found today"
 
-    msg = "🚀 *Top PM Jobs (India/Remote)*\n\n"
+    msg = "🚀 *Top PM Jobs (India / Remote)*\n\n"
 
     for i, job in enumerate(jobs, 1):
         msg += f"{i}. *{job['title']}*\n"
